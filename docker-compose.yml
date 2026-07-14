@@ -1,0 +1,66 @@
+# basic settings
+base: &base
+  init: true
+  tty: true
+  stdin_open: true
+
+services:
+  # kiwibot + nav2 simple outdoor navigation guide
+  gps_waypoint_demo:
+    <<: [*base]
+    command: ["true"] # exit immeaditly
+    container_name: gps_waypoint_demo
+    image: gps_waypoint_demo
+    build:
+      context: ./gps_waypoint_demo
+
+  # gazebo simulator + localization
+  sonoma_gazebo:
+    <<: [*base]
+    container_name: sonoma_gazebo
+    image: sonoma_gazebo
+    build:
+      context: ./sonoma_gazebo
+    network_mode: "host"
+    ipc: "host"
+    volumes:
+      # wsl-gui
+      - /tmp/.X11-unix:/tmp/.X11-unix
+      - /mnt/wslg:/mnt/wslg
+      - /run/user/1000:/run/user/1000
+    environment:
+      # wsl-gui
+      - DISPLAY=:0
+      - WAYLAND_DISPLAY=wayland-0
+      - XDG_RUNTIME_DIR=/run/user/1000
+      - PULSE_SERVER=unix:/mnt/wslg/PulseServer
+      - QT_X11_NO_MITSHM=1
+      # ros-env
+      - ROS_DOMAIN_ID=0
+      - RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+
+  outdoor_nav2:
+    <<: [*base]
+    container_name: outdoor_nav2
+    image: outdoor_nav2
+    build:
+      context: ./outdoor_nav2
+    network_mode: "host"
+    ipc: "host"
+    volumes:
+      # wsl-gui
+      - /tmp/.X11-unix:/tmp/.X11-unix
+      - /mnt/wslg:/mnt/wslg
+      - /run/user/1000:/run/user/1000
+    environment:
+      # wsl-gui
+      - DISPLAY=:0
+      - WAYLAND_DISPLAY=wayland-0
+      - XDG_RUNTIME_DIR=/run/user/1000
+      - PULSE_SERVER=unix:/mnt/wslg/PulseServer
+      - QT_X11_NO_MITSHM=1
+      # ros-env
+      - ROS_DOMAIN_ID=0
+      - RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+  
+
